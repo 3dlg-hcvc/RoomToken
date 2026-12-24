@@ -21,10 +21,12 @@ source .venv/bin/activate
 
 ## 3D-FRONT data and weights
 
+For scientific research only. Sign in to Hugging Face and [accept the 3D-FRONT terms](https://huggingface.co/datasets/3dlg-hcvc/RoomToken-3D-FRONT) before downloading the data. Access is automatic.
+
 | Download from Hugging Face | Save as |
 | --- | --- |
-| [Processed 3D-FRONT data (train, validation and test)]() | `data/roomtokens.h5` |
-| [Pretrained MDiRT checkpoint]() | `checkpoints/mdirt-3dfront.ckpt` |
+| [Processed 3D-FRONT data (train, validation and test)](https://huggingface.co/datasets/3dlg-hcvc/RoomToken-3D-FRONT/resolve/main/roomtokens.h5?download=true) | `data/roomtokens.h5` |
+| [Pretrained MDiRT checkpoint](https://huggingface.co/3dlg-hcvc/MDiRT-3D-FRONT/resolve/main/mdirt-3dfront.ckpt?download=true) | `checkpoints/mdirt-3dfront.ckpt` |
 
 ## Inference
 
