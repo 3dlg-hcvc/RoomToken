@@ -16,8 +16,6 @@ document.addEventListener('visibilitychange', updateProcessPlayback);
 function createTurntable(card, scene, name) {
   const viewer = document.createElement('div');
   viewer.className = 'comparison';
-  // Keep the previously shared prototype anchor pointing into the grid.
-  if (scene.id === 'bedroom_0657') viewer.id = 'prototype';
   viewer.innerHTML = `
     <canvas></canvas>
     <div class="comparison-label left-label">Semantic</div>
@@ -41,7 +39,7 @@ function createTurntable(card, scene, name) {
   video.preload = 'none';
   video.setAttribute('playsinline', '');
   let mode = 'semantic';
-  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !reducedMotion.matches;
   let loading = false;
   let visible = false;
   let started = false;
@@ -70,7 +68,7 @@ function createTurntable(card, scene, name) {
     ctx.drawImage(source, mode === 'tokens' ? 2 * sw : 0, 0, sw, sh, 0, 0, w, h); ctx.restore();
   }
   new ResizeObserver(() => {
-    const width = Math.min(scene.media.view_width, Math.round(viewer.clientWidth * Math.min(devicePixelRatio || 1, 2)));
+    const width = Math.min(scene.view_width, Math.round(viewer.clientWidth * Math.min(devicePixelRatio || 1, 2)));
     canvas.width = canvas.height = width; draw();
   }).observe(viewer);
   function frame() { draw(); video.requestVideoFrameCallback(frame); }
@@ -104,8 +102,7 @@ function createTurntable(card, scene, name) {
   slider.addEventListener('pointerup', () => { dragging = false; });
   slider.addEventListener('pointercancel', () => { dragging = false; });
   function setMode(next) {
-    // All representations occupy one decoded frame. A view change never loads,
-    // pauses, or seeks a video, so it preserves the angle without a network wait.
+    // All three views share a frame and rotation angle.
     mode = next;
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     const label = mode === 'tokens' ? 'Slice preview' : 'Semantic';
@@ -125,7 +122,7 @@ function createTurntable(card, scene, name) {
       if (!started) status.hidden = true;
       else if (loading) status.textContent = 'Preview ready · Loading animation…';
     };
-    img.src = scene.media.poster;
+    img.src = scene.poster;
   }
   function load() {
     if (started) return;
@@ -136,8 +133,7 @@ function createTurntable(card, scene, name) {
     status.textContent = poster ? 'Preview ready · Loading animation…' : 'Loading turntable…';
     function ready() {
       if (!loading || video.readyState < 2) return;
-      // Keep the poster visible while building a small initial buffer. Several
-      // cards share the connection; starting at the first frame causes stalls.
+      // Keep the poster visible while the first frames load.
       if (!video.buffered.length || video.buffered.end(0) < Math.min(3, video.duration)) return;
       loading = false; status.hidden = true;
       buttons.forEach(b => { b.disabled = false; });
@@ -147,15 +143,14 @@ function createTurntable(card, scene, name) {
     video.addEventListener('progress', ready);
     video.addEventListener('canplaythrough', ready);
     video.preload = 'auto';
-    video.src = scene.media.video;
+    video.src = scene.video;
   }
   buttons.forEach(b => b.addEventListener('click', () => {
     if (b.dataset.mode !== mode) setMode(b.dataset.mode);
   }));
   pauseButton.addEventListener('click', () => { playing = !playing; updatePause(); playback(); });
   document.addEventListener('visibilitychange', playback);
-  // Fetch the small interactive still first, then buffer video one screen ahead.
-  // Collapsed cards have no intersection and do not trigger either download.
+  // Load the poster before buffering the video.
   new IntersectionObserver((entries, observer) => {
     if (!entries[0].isIntersecting) return;
     loadPoster(); observer.disconnect();
@@ -164,7 +159,6 @@ function createTurntable(card, scene, name) {
     if (!entries[0].isIntersecting) return;
     load(); observer.disconnect();
   }, {rootMargin: `${innerHeight}px 0px`, threshold: 0}).observe(viewer);
-  // Prefetching never starts playback outside the actual viewport.
   new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
     if (visible) load();
@@ -173,19 +167,11 @@ function createTurntable(card, scene, name) {
   setMode('semantic'); updatePause();
 }
 
-Promise.all(['scenes.json', 'web-scenes.json'].map(url => fetch(url).then(r => {
+fetch('scenes.json').then(r => {
   if (!r.ok) throw Error(r.status);
   return r.json();
-}))).then(([scenes, media]) => {
-  scenes.forEach(scene => {
-    scene.media = media[scene.id];
-    scene.animated = Boolean(scene.animated && scene.media);
-  });
+}).then(scenes => {
   const gallery = document.querySelector('#gallery');
-  const ready = scenes.filter(scene => scene.animated).length;
-  const progress = document.querySelector('.preview-note');
-  progress.hidden = ready === scenes.length;
-  progress.textContent = `${ready} of ${scenes.length} turntables ready. Refresh to see newly completed scenes.`;
   const groups = new Map();
   for (const [room, title] of [['bedroom', 'Bedroom'], ['dining_room', 'Dining / Living Room']]) {
     const group = document.createElement('section');
@@ -215,14 +201,10 @@ Promise.all(['scenes.json', 'web-scenes.json'].map(url => fetch(url).then(r => {
     const card = document.createElement('article');
     card.className = 'scene-card';
     card.hidden = grid.children.length >= 4;
-    card.dataset.scene = scene.id;
     card.setAttribute('aria-label', name);
     const caption = document.createElement('div');
     caption.className = 'scene-caption';
-    caption.append(document.createTextNode(name));
-    if (!scene.animated) {
-      const badge = document.createElement('span'); badge.textContent = 'Still preview'; caption.append(badge);
-    }
+    caption.textContent = name;
     card.append(caption);
     const controls = document.createElement('div');
     controls.className = 'mode-switch';
@@ -233,25 +215,16 @@ Promise.all(['scenes.json', 'web-scenes.json'].map(url => fetch(url).then(r => {
       button.type = 'button'; button.dataset.mode = mode; button.textContent = label;
       button.setAttribute('aria-pressed', String(mode === 'semantic'));
       button.disabled = true;
-      if (!scene.animated) button.title = 'Available when this scene’s turntable is rendered';
       controls.append(button);
     }
     card.append(controls);
-    if (scene.animated) {
-      const note = document.createElement('p'); note.className = 'mode-note'; note.hidden = true;
-      note.textContent = 'Reconstructed from retrieved object bounds; native token grids were not saved.';
-      card.append(note);
-      createTurntable(card, scene, name);
-    } else {
-      const img = document.createElement('img');
-      img.src = scene.poster; img.alt = name + ' semantic scene';
-      img.width = img.height = 800; img.loading = 'lazy';
-      card.prepend(img);
-    }
+    const note = document.createElement('p');
+    note.className = 'mode-note';
+    note.textContent = 'Slice previews are reconstructed from retrieved object bounds.';
+    card.append(note);
+    createTurntable(card, scene, name);
     grid.append(card);
   }
-  // Resolve old direct links after the grid has been inserted asynchronously.
-  if (location.hash === '#prototype') document.querySelector('#prototype')?.scrollIntoView();
 }).catch(() => {
   document.querySelector('#gallery').textContent = 'Scene previews could not load. Please reload.';
 });

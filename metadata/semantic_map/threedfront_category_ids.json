@@ -1,0 +1,14 @@
+{
+  "empty": 0, "wall": 1, "door": 2, "window": 3, "floor": 4,
+  "kids_bed": 5, "single_bed": 6, "double_bed": 7,
+  "corner_side_table": 8, "round_end_table": 9, "coffee_table": 10,
+  "console_table": 11, "tv_stand": 12, "desk": 13, "dressing_table": 14,
+  "table": 15, "dining_table": 16, "stool": 17,
+  "dressing_chair": 18, "dining_chair": 19, "chinese_chair": 20,
+  "armchair": 21, "chair": 22, "lounge_chair": 23,
+  "loveseat_sofa": 24, "lazy_sofa": 25, "sofa": 26,
+  "multi_seat_sofa": 27, "chaise_longue_sofa": 28, "l_shaped_sofa": 29,
+  "nightstand": 30, "shelf": 31, "bookshelf": 32,
+  "children_cabinet": 33, "wine_cabinet": 34, "cabinet": 35, "wardrobe": 36,
+  "pendant_lamp": 37, "ceiling_lamp": 38
+}

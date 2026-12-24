@@ -8,13 +8,6 @@
 @font-face {
   font-family: 'DM Sans';
   font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(font-1.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'DM Sans';
-  font-style: normal;
   font-weight: 600;
   font-display: swap;
   src: url(font-2.ttf) format('truetype');
@@ -33,28 +26,4 @@
   font-stretch: normal;
   font-display: swap;
   src: url(font-4.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Noto Sans';
-  font-style: normal;
-  font-weight: 500;
-  font-stretch: normal;
-  font-display: swap;
-  src: url(font-5.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Noto Sans';
-  font-style: normal;
-  font-weight: 600;
-  font-stretch: normal;
-  font-display: swap;
-  src: url(font-6.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Noto Sans';
-  font-style: normal;
-  font-weight: 700;
-  font-stretch: normal;
-  font-display: swap;
-  src: url(font-7.ttf) format('truetype');
 }

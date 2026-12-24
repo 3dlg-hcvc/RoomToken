@@ -1,0 +1,17 @@
+{
+  "scene": {
+    "arch": {
+      "elements": [
+        {"type": "Wall", "points": [[0, 0, 0], [4, 0, 0]], "height": 2.8,
+         "holes": [{"type": "Door", "box": {"min": [1, 0], "max": [2, 2]}}]},
+        {"type": "Wall", "points": [[4, 0, 0], [4, 4, 0]], "height": 2.8},
+        {"type": "Wall", "points": [[4, 4, 0], [0, 4, 0]], "height": 2.8},
+        {"type": "Wall", "points": [[0, 4, 0], [0, 0, 0]], "height": 2.8}
+      ]
+    },
+    "object": [
+      {"class_label": "chair",
+       "bbox": {"position": [1, 2, 0], "size": [0.8, 1.0, 1.2], "orientation": [0, 0, 0]}}
+    ]
+  }
+}

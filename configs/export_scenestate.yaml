@@ -1,0 +1,5 @@
+samples: outputs/samples.pt
+output_dir: outputs/scenestates
+asset_catalog: null
+retrieval_mode: 3d
+geometry_source: slices

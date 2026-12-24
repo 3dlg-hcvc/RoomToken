@@ -1,0 +1,64 @@
+defaults:
+  - roomtokens
+  - _self_
+
+seed: 19001
+output_dir: outputs/train
+data:
+  path: data/roomtokens.h5
+  batch_size: 7
+  num_workers: 2
+  prefetch_factor: 1
+  persistent_workers: false
+  worker_num_threads: 1
+  sampler_alpha: 0.25
+  augment: true
+
+model:
+  vocab_size: 39
+  classes: 9
+  factor_num_colors: 8
+  timesteps: 256
+  feature_dim: 256
+  factor_attr_dim: 128
+  num_heads: 8
+  ch_mult: [1, 1, 2, 2]
+  n_res_blocks: 2
+  attn_resolutions: [32, 16]
+  dropout_rate: 0.0
+  arch_field_clearance_radius_px: 4
+  arch_field_door_access_radius_px: 4
+  arch_field_window_view_radius_px: 8
+  token_corrupt_prob: 0.2
+  color_loss_weight: 1.0
+  part_loss_weight: 1.5
+  lambda_orient: 2.0
+  lambda_height: 1.0
+  lambda_offset: 1.0
+
+optim:
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  betas: [0.9, 0.95]
+  warmup_steps: 500
+  clip: 1.0
+ema:
+  decay: 0.9999
+
+trainer:
+  accelerator: gpu
+  devices: 4
+  precision: bf16-mixed
+  max_epochs: 1000
+  accumulate_grad_batches: 2
+  log_every_n_steps: 10
+  limit_train_batches: 1.0
+  limit_val_batches: 1.0
+
+logging:
+  wandb_project: roomtoken
+  wandb_entity: null
+  sample_every_steps: 1000
+  sample_count: 3
+  sample_steps: 256
+  temperature: 1.2

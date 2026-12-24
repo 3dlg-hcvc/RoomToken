@@ -1,0 +1,5 @@
+defaults:
+- roomtokens
+- _self_
+manifest: metadata/split.csv
+output: data/roomtokens.h5

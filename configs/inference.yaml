@@ -1,0 +1,11 @@
+checkpoint: checkpoints/mdirt-3dfront.ckpt
+data_path: data/roomtokens.h5
+split: test
+index: 0
+num_samples: 1
+batch_size: 8
+num_steps: 256
+temperature: 1.2
+seed: 42
+device: cuda
+output: outputs/samples.pt

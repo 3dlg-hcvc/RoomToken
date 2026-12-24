@@ -1,0 +1,11 @@
+{
+  "bathroom": 0,
+  "bedroom": 1,
+  "dining_room": 2,
+  "foyer": 3,
+  "kitchen": 4,
+  "laundry_room": 5,
+  "living_room": 6,
+  "office": 7,
+  "other": 8
+}

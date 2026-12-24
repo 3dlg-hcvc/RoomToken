@@ -1,0 +1,4 @@
+scene_id,room_type,split,path
+training-room,bedroom,train,room.json
+validation-room,dining_room,val,room.json
+test-room,living_room,test,room.json
